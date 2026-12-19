@@ -1,0 +1,14 @@
+# Ghi đè values-prod.yaml của chart cho cluster prod này. Sửa qua PR vào repo manifest.
+# KHÔNG đặt image tag ở đây: CI quản lý tag trong apps/prod.yaml.
+# KHÔNG đặt mật khẩu ở đây: dùng Secret devops-sample-app-db (xem README).
+
+ingress:
+  host: app.example.com          # đổi thành domain thật
+
+postgresql:
+  persistence:
+    storageClass: ""             # vd. longhorn / local-path trên cluster lab, gp3 trên EKS
+
+# Package GHCR để private thì tạo Secret ghcr-pull rồi bỏ comment:
+# imagePullSecrets:
+#   - name: ghcr-pull

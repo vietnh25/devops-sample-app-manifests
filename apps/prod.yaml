@@ -1,0 +1,48 @@
+# Môi trường prod. CI (workflow Release của repo app) chỉ sửa 3 dòng có "# ci:" bên dưới:
+# commit SHA của chart và tag image (12 ký tự đầu SHA). Mọi thứ khác sửa bằng tay qua PR.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devops-sample-app-prod
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io # xoá Application → xoá tài nguyên (PVC Postgres vẫn giữ: retainOnDelete)
+  labels:
+    app.kubernetes.io/part-of: devops-sample-app
+    env: prod
+spec:
+  project: devops-sample-app
+  sources:
+    # 1. Helm chart, ghim đúng commit đã build image → chart và image luôn khớp nhau
+    - repoURL: https://github.com/vietnh25/devops-sample-app.git
+      targetRevision: "075ab833d9af7b945ed337218deb1c1980726a01" # ci: chart revision
+      path: charts/devops-sample-app
+      helm:
+        releaseName: devops-sample-app
+        valueFiles:
+          - values-prod.yaml # trong chart, cùng commit
+          - $values/envs/prod/values.yaml # ghi đè riêng của cluster này (repo manifest)
+        parameters:
+          - name: backend.image.tag
+            value: "075ab833d9af" # ci: backend tag
+          - name: frontend.image.tag
+            value: "075ab833d9af" # ci: frontend tag
+    # 2. Repo manifest, chỉ để đọc file values ($values)
+    - repoURL: https://github.com/vietnh25/devops-sample-app-manifests.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devops-sample-app
+  syncPolicy:
+    automated:
+      prune: true # xoá tài nguyên đã bỏ khỏi chart
+      selfHeal: true # ai kubectl edit tay sẽ bị đưa về đúng Git
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 5
+      backoff: {duration: 10s, factor: 2, maxDuration: 3m}
+  revisionHistoryLimit: 10

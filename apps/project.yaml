@@ -1,0 +1,25 @@
+# Giới hạn những gì Application của devops-sample-app được làm:
+# chỉ lấy từ 2 repo này, chỉ deploy vào namespace devops-sample-app trên cluster hiện tại.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: devops-sample-app
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1" # tạo project trước Application
+spec:
+  description: Spring Boot + React + PostgreSQL (vietnh25/devops-sample-app)
+  sourceRepos:
+    - https://github.com/vietnh25/devops-sample-app.git # Helm chart
+    - https://github.com/vietnh25/devops-sample-app-manifests.git # values theo môi trường
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: devops-sample-app
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  orphanedResources:
+    warn: true # báo tài nguyên trong namespace không do Git quản lý
