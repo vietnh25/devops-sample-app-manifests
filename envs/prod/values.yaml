@@ -5,6 +5,15 @@
 ingress:
   host: app.example.com          # đổi thành domain thật
 
+# Node kind chỉ có ~3,8 GiB RAM: vừa 2 pod backend (768Mi/pod), và rolling update luôn cần chỗ cho 1 pod dư.
+# Vì vậy chạy 1 pod. Khi có node lớn hơn thì bỏ khối này để về mặc định của values-prod.yaml (3-10 pod).
+backend:
+  autoscaling:
+    minReplicas: 1
+    maxReplicas: 1
+  pdb:
+    enabled: false               # 1 pod mà bật PDB thì không drain được node
+
 postgresql:
   persistence:
     storageClass: ""             # vd. longhorn / local-path trên cluster lab, gp3 trên EKS
