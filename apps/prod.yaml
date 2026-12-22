@@ -15,7 +15,7 @@ spec:
   sources:
     # 1. Helm chart, ghim đúng commit đã build image → chart và image luôn khớp nhau
     - repoURL: https://github.com/vietnh25/devops-sample-app.git
-      targetRevision: "c5a4c02b29d3eb55ce66a58a370981ec7d37528e" # ci: chart revision
+      targetRevision: "0b066761988453034b238351801efa2c802f24df" # ci: chart revision
       path: charts/devops-sample-app
       helm:
         releaseName: devops-sample-app
@@ -24,9 +24,9 @@ spec:
           - $values/envs/prod/values.yaml # ghi đè riêng của cluster này (repo manifest)
         parameters:
           - name: backend.image.tag
-            value: "c5a4c02b29d3" # ci: backend tag
+            value: "0b0667619884" # ci: backend tag
           - name: frontend.image.tag
-            value: "c5a4c02b29d3" # ci: frontend tag
+            value: "0b0667619884" # ci: frontend tag
     # 2. Repo manifest, chỉ để đọc file values ($values)
     - repoURL: https://github.com/vietnh25/devops-sample-app-manifests.git
       targetRevision: main
